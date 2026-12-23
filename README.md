@@ -22,7 +22,7 @@ The platform focuses on job vacancy publishing rather than recruitment managemen
 - Provide category-based job navigation.
 - Manage company information and logos.
 - Improve search engine visibility through SEO.
-- Provide a centralized content management dashboard.
+- Provide a centralised content management dashboard.
 
 ## Technology Stack
 
@@ -500,7 +500,7 @@ flowchart TD
 The following features are outside the initial release and may be considered in future versions.
 
 - **AI Job Matching:** Recommend jobs based on candidate skills, experience, and profile.
-- **CV Analyzer:** Extract skills and experience from uploaded resumes.
+- **CV Analyser:** Extract skills and experience from uploaded resumes.
 - **Job Alerts:** Notify subscribers about matching job opportunities.
 - **Recruitment Analytics:** Track job views, visitor engagement, and publishing performance.
 
@@ -526,7 +526,7 @@ All job applications will be handled through external application links or emplo
 ## Acceptance Criteria
 
 - [ ] Administrators and editors can securely log in.
-- [ ] Authorized users can create job vacancies.
+- [ ] Authorised users can create job vacancies.
 - [ ] Job vacancies can be saved as drafts.
 - [ ] Draft vacancies remain hidden from the public.
 - [ ] Published vacancies appear on the public website.
