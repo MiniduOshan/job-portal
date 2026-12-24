@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: jobdispatch-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jobportal
+      POSTGRES_PASSWORD: jobportal_dev_password
+      POSTGRES_DB: jobportal
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobportal -d jobportal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jobdispatch-web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://jobportal:jobportal_dev_password@postgres:5432/jobportal?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:-change-this-secret-in-production-min-32-chars}
+      AUTH_URL: ${AUTH_URL:-http://localhost}
+      AUTH_TRUST_HOST: "true"
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost}
+      NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-JobDispatch}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads_data:/app/public/uploads
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: jobdispatch-nginx
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  postgres_data:
+  uploads_data:
