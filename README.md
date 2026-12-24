@@ -38,8 +38,7 @@ The platform focuses on job vacancy publishing rather than recruitment managemen
 | Authentication | Auth.js |
 | Validation | Zod |
 | Image Storage | Cloudflare R2 |
-| Deployment | Docker |
-| Reverse Proxy | Nginx |
+| Deployment | GitHub Pages |
 | CI/CD | GitHub Actions |
 
 ## Main Features
@@ -308,8 +307,6 @@ job-posting-website/
 │
 ├── .env.example
 ├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -463,37 +460,17 @@ The project will be developed in the following phases.
 
 ## Deployment Architecture
 
-The initial deployment is designed for a VPS or cloud virtual machine.
+GitHub Actions builds the public site on pushes to `main` and publishes it to [GitHub Pages](https://miniduoshan.github.io/job-portal/). The static preview uses sample vacancies and filters them in the browser.
 
 ```mermaid
 flowchart TD
-    USERS[Visitors / Admin]
-    CF[Cloudflare DNS / CDN]
-    NGINX[Nginx Reverse Proxy]
-    APP[Next.js Docker Container]
-
-    DB[(PostgreSQL)]
-    R2[Cloudflare R2 / S3]
-    REDIS[(Redis - Optional)]
-
-    USERS --> CF
-    CF --> NGINX
-    NGINX --> APP
-
-    APP --> DB
-    APP --> R2
-    APP --> REDIS
+    GIT[Push to main] --> ACTIONS[GitHub Actions]
+    ACTIONS --> BUILD[Next.js static export]
+    BUILD --> PAGES[GitHub Pages]
+    USERS[Visitors] --> PAGES
 ```
 
-### Deployment Components
-
-- Next.js application running in Docker.
-- PostgreSQL database.
-- Nginx reverse proxy.
-- SSL certificate.
-- Cloudflare DNS and CDN.
-- Cloudflare R2 or AWS S3 for file storage.
-- GitHub Actions for CI/CD.
+The admin dashboard and API require the Next.js server and PostgreSQL. Follow the local setup above to run the full application.
 
 ## Future Enhancements
 

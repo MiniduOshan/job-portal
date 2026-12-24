@@ -1,10 +1,10 @@
-# Contabo VPS Deployment Guide (No Docker — GitHub Actions + PM2 + Nginx)
+# Contabo VPS Deployment Guide
 
-This guide sets up automated **CI/CD** to your Contabo Ubuntu VPS using **GitHub Actions**, **PM2**, **PostgreSQL 16**, and **Nginx** — with **no Docker required**.
+This guide describes a VPS setup using **PM2**, **PostgreSQL 16**, and **Nginx**. The repository currently deploys the static preview to GitHub Pages. Automated VPS releases require a separate workflow.
 
 ## How the Pipeline Works
 - **CI (`.github/workflows/ci.yml`):** Runs automatically on pushes to `main` and `pre-dev(*)` branches and on PRs to `main`. Checks Prisma generation, TypeScript (`typecheck`), and `next build`.
-- **CD (`.github/workflows/deploy.yml`):** Runs on pushes to `main` (or manually via **Actions → CD - Deploy to Contabo VPS → Run workflow**).
+- **VPS release steps** for a separate GitHub Actions workflow
   1. Builds the Next.js standalone bundle on GitHub Actions (saves RAM/CPU on Contabo).
   2. Uploads `release.tar.gz` over SSH/SCP to `$CONTABO_APP_DIR/tmp`.
   3. Links persistent `shared/.env` and `shared/uploads`.

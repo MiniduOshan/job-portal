@@ -47,5 +47,5 @@ next-env.d.ts
 /public/uploads/*
 !/public/uploads/.gitkeep
 
-# Docker local volumes
+# Local PostgreSQL data
 /postgres_data/
