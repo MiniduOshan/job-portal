@@ -475,12 +475,12 @@ export function JobForm({ jobId, initialValues, categories, companies }: JobForm
               </div>
 
               <div>
-                <Label htmlFor="salary">Salary / Compensation</Label>
+                <Label htmlFor="salary">Salary / Compensation (LKR)</Label>
                 <Input
                   id="salary"
                   value={values.salary}
                   onChange={(e) => updateField("salary", e.target.value)}
-                  placeholder="e.g. $4,000 – $5,500 / month"
+                  placeholder="e.g. LKR 250,000 – 400,000 / month"
                   className="mt-1.5"
                 />
                 <FieldError errors={fieldErrors.salary} />

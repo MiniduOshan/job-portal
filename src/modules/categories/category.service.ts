@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isMockMode, mockStore } from "@/lib/mock-data";
 import { slugify } from "@/lib/utils";
 import { categoryFormSchema, type CategoryFormInput } from "./category.schema";
 import { categoryRepository } from "./category.repository";
@@ -20,19 +21,23 @@ async function ensureUniqueCategorySlug(base: string, excludeId?: string): Promi
 
 export const categoryService = {
   listPublic() {
+    if (isMockMode()) return Promise.resolve(mockStore.listCategories(true));
     return categoryRepository.findAllWithCounts();
   },
 
   listAdmin() {
+    if (isMockMode()) return Promise.resolve(mockStore.listCategories(false));
     return categoryRepository.findAllForAdmin();
   },
 
   getBySlug(slug: string) {
+    if (isMockMode()) return Promise.resolve(mockStore.getCategoryBySlug(slug));
     return categoryRepository.findBySlug(slug);
   },
 
   async create(input: CategoryFormInput) {
     const data = categoryFormSchema.parse(input);
+    if (isMockMode()) return mockStore.createCategory(data);
     const slug = await ensureUniqueCategorySlug(data.slug || data.name);
     return prisma.category.create({
       data: {
@@ -45,6 +50,7 @@ export const categoryService = {
 
   async update(id: string, input: CategoryFormInput) {
     const data = categoryFormSchema.parse(input);
+    if (isMockMode()) return mockStore.updateCategory(id, data);
     const slug = await ensureUniqueCategorySlug(data.slug || data.name, id);
     return prisma.category.update({
       where: { id },
@@ -57,6 +63,7 @@ export const categoryService = {
   },
 
   async remove(id: string) {
+    if (isMockMode()) return mockStore.deleteCategory(id);
     const jobCount = await prisma.job.count({ where: { categoryId: id } });
     if (jobCount > 0) {
       throw new Error(

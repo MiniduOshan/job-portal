@@ -18,7 +18,7 @@ export default async function AdminDashboardLayout({
   const settings = await settingsService.getAll();
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface-muted/50 lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:flex-row">
       <AdminSidebar
         siteName={settings.site_name}
         userName={session.user.name ?? "Administrator"}

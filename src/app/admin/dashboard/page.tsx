@@ -42,37 +42,37 @@ export default async function AdminDashboardPage() {
       label: "Total Jobs",
       value: metrics.totalJobs,
       icon: Briefcase,
-      color: "text-foreground bg-surface-muted",
+      color: "text-slate-700 bg-slate-100 border border-slate-200",
     },
     {
       label: "Published (Active)",
       value: metrics.publishedJobs,
       icon: CheckCircle2,
-      color: "text-success bg-success-soft",
+      color: "text-emerald-700 bg-emerald-50 border border-emerald-200",
     },
     {
       label: "Drafts",
       value: metrics.draftJobs,
       icon: FileEdit,
-      color: "text-slate-700 bg-slate-100",
+      color: "text-slate-600 bg-slate-100 border border-slate-200",
     },
     {
       label: "Expired",
       value: metrics.expiredJobs,
       icon: Clock,
-      color: "text-amber-700 bg-accent-soft",
+      color: "text-amber-700 bg-amber-50 border border-amber-200",
     },
     {
       label: "Featured",
       value: metrics.featuredJobs,
       icon: Star,
-      color: "text-amber-700 bg-amber-50",
+      color: "text-emerald-700 bg-emerald-50 border border-emerald-200",
     },
     {
       label: "Total Page Views",
       value: metrics.totalViews.toLocaleString(),
       icon: Eye,
-      color: "text-primary bg-primary-soft",
+      color: "text-emerald-700 bg-emerald-50 border border-emerald-200",
     },
   ];
 
@@ -158,8 +158,8 @@ export default async function AdminDashboardPage() {
                           {JOB_STATUS_LABELS[status]}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-muted">{job.viewCount}</td>
-                      <td className="px-4 py-3 text-xs text-muted">
+                      <td className="whitespace-nowrap px-4 py-3 text-muted">{job.viewCount}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
                         {formatDate(job.updatedAt)}
                       </td>
                     </tr>

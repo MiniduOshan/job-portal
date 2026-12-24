@@ -43,7 +43,7 @@ export default async function CompanyDetailPage({ params }: CompanyDetailProps) 
         All companies
       </Link>
 
-      <div className="mb-8 flex flex-col gap-5 rounded-lg border border-border bg-surface p-6 sm:flex-row sm:items-start">
+      <div className="glass-card mb-8 flex flex-col gap-5 rounded-2xl p-6 sm:flex-row sm:items-start">
         <CompanyAvatar name={company.name} logo={company.logo} size="lg" className="h-16 w-16" />
         <div className="flex-1">
           <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">

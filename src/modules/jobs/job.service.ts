@@ -1,5 +1,6 @@
 import type { JobStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isMockMode, mockStore } from "@/lib/mock-data";
 import { slugify } from "@/lib/utils";
 import { jobFormSchema, type JobFormInput } from "./job.schema";
 import { jobInclude, jobRepository } from "./job.repository";
@@ -67,14 +68,17 @@ async function syncJobTags(jobId: string, tagsInput?: string): Promise<void> {
 
 export const jobService = {
   listPublic(filters: PublicJobFilters) {
+    if (isMockMode()) return Promise.resolve(mockStore.listPublicJobs(filters));
     return jobRepository.findActiveJobs(filters);
   },
 
   listLocations() {
+    if (isMockMode()) return Promise.resolve(mockStore.listLocations());
     return jobRepository.findDistinctActiveLocations();
   },
 
   async getPublicBySlug(slug: string) {
+    if (isMockMode()) return mockStore.getPublicJobBySlug(slug);
     const job = await jobRepository.findBySlug(slug);
     if (!job) return null;
     if (job.status !== "PUBLISHED") return null;
@@ -83,31 +87,41 @@ export const jobService = {
   },
 
   getRelated(jobId: string, categoryId: string, take = 4) {
+    if (isMockMode()) return Promise.resolve(mockStore.getRelatedJobs(jobId, categoryId, take));
     return jobRepository.findRelatedJobs(jobId, categoryId, take);
   },
 
   recordView(jobId: string) {
+    if (isMockMode()) {
+      mockStore.incrementView(jobId);
+      return Promise.resolve();
+    }
     return jobRepository.incrementViewCount(jobId);
   },
 
   listAdmin(filters: AdminJobFilters) {
+    if (isMockMode()) return Promise.resolve(mockStore.listAdminJobs(filters));
     return jobRepository.findAdminJobs(filters);
   },
 
   getAdminById(id: string) {
+    if (isMockMode()) return Promise.resolve(mockStore.getJobById(id));
     return jobRepository.findById(id);
   },
 
   getDashboardMetrics() {
+    if (isMockMode()) return Promise.resolve(mockStore.getDashboardMetrics());
     return jobRepository.getDashboardMetrics();
   },
 
   getSitemapJobs() {
+    if (isMockMode()) return Promise.resolve(mockStore.getSitemapJobs());
     return jobRepository.findAllEligibleSitemapJobs();
   },
 
   async create(input: JobFormInput, adminId: string) {
     const data = jobFormSchema.parse(input);
+    if (isMockMode()) return mockStore.createJob(data, adminId);
     const slug = await ensureUniqueJobSlug(data.slug || data.title);
     const publishedAt = data.status === "PUBLISHED" ? new Date() : null;
     const expiresAt = parseExpiresAt(data.expiresAt);
@@ -144,10 +158,11 @@ export const jobService = {
   },
 
   async update(id: string, input: JobFormInput) {
+    const data = jobFormSchema.parse(input);
+    if (isMockMode()) return mockStore.updateJob(id, data);
     const existing = await prisma.job.findUnique({ where: { id } });
     if (!existing) throw new Error("Job not found.");
 
-    const data = jobFormSchema.parse(input);
     const slug = await ensureUniqueJobSlug(data.slug || data.title, id);
     const expiresAt = parseExpiresAt(data.expiresAt);
     const publishedAt =
@@ -184,6 +199,10 @@ export const jobService = {
   },
 
   async updateStatus(id: string, status: JobStatus) {
+    if (isMockMode()) {
+      mockStore.updateJobStatus(id, status);
+      return;
+    }
     const existing = await prisma.job.findUnique({ where: { id } });
     if (!existing) throw new Error("Job not found.");
 
@@ -198,6 +217,10 @@ export const jobService = {
   },
 
   async toggleFeatured(id: string) {
+    if (isMockMode()) {
+      mockStore.toggleJobFeatured(id);
+      return;
+    }
     const existing = await prisma.job.findUnique({ where: { id }, select: { isFeatured: true } });
     if (!existing) throw new Error("Job not found.");
     return prisma.job.update({
@@ -207,6 +230,10 @@ export const jobService = {
   },
 
   async remove(id: string) {
+    if (isMockMode()) {
+      mockStore.deleteJob(id);
+      return;
+    }
     return prisma.job.delete({ where: { id } });
   },
 };

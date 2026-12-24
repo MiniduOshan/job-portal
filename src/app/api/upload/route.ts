@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/modules/auth/auth.service";
 import { uploadImageFile } from "@/lib/storage";
 import { prisma } from "@/lib/prisma";
+import { isMockMode } from "@/lib/mock-data";
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,6 +15,10 @@ export async function POST(request: NextRequest) {
     }
 
     const uploaded = await uploadImageFile(file, "logos");
+
+    if (isMockMode()) {
+      return NextResponse.json({ url: uploaded.url, id: crypto.randomUUID() }, { status: 201 });
+    }
 
     const media = await prisma.media.create({
       data: {

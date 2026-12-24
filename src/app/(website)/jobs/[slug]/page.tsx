@@ -131,7 +131,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
         {/* Main Editorial Job Body */}
-        <article className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+        <article className="glass-card rounded-2xl p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/categories/${job.category.slug}`}
@@ -141,7 +141,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             </Link>
             {job.isFeatured ? (
               <Badge variant="featured">
-                <Star className="h-3 w-3 fill-amber-600 text-amber-600" aria-hidden="true" />
+                <Star className="h-3 w-3 fill-emerald-500 text-emerald-600" aria-hidden="true" />
                 Featured
               </Badge>
             ) : null}
@@ -218,7 +218,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
 
         {/* Sticky Sidebar: Apply & Company Info */}
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-lg border border-border-strong bg-surface p-5 shadow-xs">
+          <div className="glass-card-featured rounded-2xl p-5">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
               How to Apply
             </h2>
@@ -259,13 +259,17 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
               ) : null}
 
               {job.contactEmail ? (
-                <a
-                  href={`mailto:${job.contactEmail}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
-                  className="flex w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-                >
-                  <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span className="truncate">{job.contactEmail}</span>
-                </a>
+                <div className="space-y-1">
+                  <a
+                    href={`mailto:${job.contactEmail}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                    title={job.contactEmail}
+                    className="flex w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>Email Employer</span>
+                  </a>
+                  <p className="break-all text-center text-[11px] text-muted">{job.contactEmail}</p>
+                </div>
               ) : null}
 
               {job.contactPhone ? (
@@ -291,7 +295,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
           </div>
 
           {job.company ? (
-            <div className="rounded-lg border border-border bg-surface p-5">
+            <div className="glass-card rounded-2xl p-5">
               <div className="flex items-center gap-3">
                 <CompanyAvatar name={job.company.name} logo={job.company.logo} size="lg" />
                 <div className="min-w-0">
@@ -336,7 +340,9 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             id="related-heading"
             className="mb-5 border-b border-border pb-3 font-serif text-2xl font-bold text-foreground"
           >
-            Related Vacancies in {job.category.name}
+            {relatedJobs.every((r) => r.categoryId === job.categoryId)
+              ? `Related Vacancies in ${job.category.name}`
+              : "More Open Vacancies"}
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
             {relatedJobs.map((related) => (

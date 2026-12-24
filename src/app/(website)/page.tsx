@@ -21,17 +21,22 @@ export default async function HomePage() {
 
   const featuredJobs = featuredResult.items;
   const latestJobs = latestResult.items;
+  const chronologicalJobs = [...latestJobs].sort(
+    (a, b) =>
+      new Date(b.publishedAt ?? b.createdAt).getTime() -
+      new Date(a.publishedAt ?? a.createdAt).getTime()
+  );
   const totalOpenRoles = latestResult.total;
   const topCategories = [...categories].sort((a, b) => b._count.jobs - a._count.jobs).slice(0, 6);
 
   return (
     <div>
       {/* Editorial Hero Section */}
-      <section className="border-b border-border bg-surface">
+      <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-muted">
-              <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
               <span>{totalOpenRoles} verified open vacancies</span>
             </div>
             <h1 className="font-serif text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]">
@@ -54,10 +59,10 @@ export default async function HomePage() {
                 <Link
                   key={cat.id}
                   href={`/categories/${cat.slug}`}
-                  className="rounded-full border border-border bg-surface-muted/60 px-3 py-1 font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
                 >
                   {cat.name}
-                  <span className="ml-1.5 text-muted">{cat._count.jobs}</span>
+                  <span className="ml-1.5 text-slate-400">{cat._count.jobs}</span>
                 </Link>
               ))}
             </div>
@@ -69,10 +74,10 @@ export default async function HomePage() {
         {/* Featured Jobs */}
         {featuredJobs.length > 0 ? (
           <section aria-labelledby="featured-heading">
-            <div className="mb-5 flex items-end justify-between gap-4 border-b border-border pb-3">
+            <div className="mb-5 flex items-end justify-between gap-4 border-b border-slate-200 pb-3">
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
-                  <Star className="h-3.5 w-3.5 fill-amber-600 text-amber-600" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                  <Star className="h-3.5 w-3.5 fill-emerald-500 text-emerald-600" aria-hidden="true" />
                   Editor&apos;s Picks
                 </div>
                 <h2
@@ -155,17 +160,17 @@ export default async function HomePage() {
 
           {/* Right Editorial Rail */}
           <aside className="space-y-6">
-            <div className="rounded-lg border border-border bg-surface p-5">
+            <div className="glass-card rounded-2xl p-5">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <FolderOpen className="h-4 w-4 text-primary" aria-hidden="true" />
                   Browse Categories
                 </h3>
-                <Link href="/categories" className="text-xs font-medium text-primary hover:underline">
+                <Link href="/categories" className="text-xs font-semibold text-primary hover:underline">
                   All
                 </Link>
               </div>
-              <ul className="divide-y divide-border/80">
+              <ul className="divide-y divide-emerald-900/8">
                 {topCategories.map((cat) => (
                   <li key={cat.id}>
                     <Link
@@ -173,7 +178,7 @@ export default async function HomePage() {
                       className="flex items-center justify-between py-2.5 text-sm transition-colors hover:text-primary"
                     >
                       <span className="font-medium">{cat.name}</span>
-                      <Badge variant="neutral">{cat._count.jobs}</Badge>
+                      <Badge variant="default">{cat._count.jobs}</Badge>
                     </Link>
                   </li>
                 ))}
@@ -181,14 +186,14 @@ export default async function HomePage() {
             </div>
 
             {latestJobs.length > 0 ? (
-              <div className="rounded-lg border border-border bg-surface p-5">
+              <div className="glass-card rounded-2xl p-5">
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
                   <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
                   Announcement Log
                 </h3>
                 <ul className="space-y-3">
-                  {latestJobs.slice(0, 5).map((job) => (
-                    <li key={job.id} className="border-b border-border/70 pb-3 last:border-b-0 last:pb-0">
+                  {chronologicalJobs.slice(0, 5).map((job) => (
+                    <li key={job.id} className="border-b border-emerald-900/8 pb-3 last:border-b-0 last:pb-0">
                       <Link
                         href={`/jobs/${job.slug}`}
                         className="text-sm font-medium leading-snug text-foreground hover:text-primary"
@@ -205,7 +210,7 @@ export default async function HomePage() {
               </div>
             ) : null}
 
-            <div className="rounded-lg border border-primary/20 bg-primary-soft/60 p-5">
+            <div className="glass-card-featured rounded-2xl p-5">
               <h3 className="font-serif text-lg font-bold text-foreground">Hiring a team?</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Every listing is curated by our editorial desk and links directly to your official

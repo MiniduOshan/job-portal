@@ -133,7 +133,7 @@ export const jobRepository = {
   },
 
   async findRelatedJobs(jobId: string, categoryId: string, take = 4): Promise<JobWithRelations[]> {
-    return prisma.job.findMany({
+    const sameCategory = await prisma.job.findMany({
       where: {
         ...activePublicJobWhere(),
         categoryId,
@@ -143,6 +143,21 @@ export const jobRepository = {
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       take,
     });
+
+    if (sameCategory.length >= take) return sameCategory;
+
+    const excludeIds = [jobId, ...sameCategory.map((j) => j.id)];
+    const fallback = await prisma.job.findMany({
+      where: {
+        ...activePublicJobWhere(),
+        id: { notIn: excludeIds },
+      },
+      include: jobInclude,
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+      take: take - sameCategory.length,
+    });
+
+    return [...sameCategory, ...fallback];
   },
 
   async incrementViewCount(id: string): Promise<void> {

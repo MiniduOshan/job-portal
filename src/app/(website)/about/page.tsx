@@ -18,7 +18,7 @@ export default async function AboutPage() {
       <h1 className="mt-1 font-serif text-4xl font-bold tracking-tight text-foreground">
         About {settings.site_name}
       </h1>
-      <div className="editorial-prose mt-6 rounded-lg border border-border bg-surface p-7 sm:p-9">
+      <div className="editorial-prose glass-card mt-6 rounded-2xl p-7 sm:p-9">
         <p>{settings.site_description}</p>
         <p>
           Unlike traditional applicant tracking portals, {settings.site_name} operates like a modern

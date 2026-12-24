@@ -33,7 +33,7 @@ export default async function CompaniesPage() {
             <Link
               key={company.id}
               href={`/companies/${company.slug}`}
-              className="group flex flex-col rounded-lg border border-border bg-surface p-5 transition-all hover:border-primary/40 hover:shadow-sm"
+              className="glass-card glass-card-hover group flex flex-col rounded-2xl p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <CompanyAvatar name={company.name} logo={company.logo} size="lg" />

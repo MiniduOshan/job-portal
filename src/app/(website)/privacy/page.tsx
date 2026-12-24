@@ -17,7 +17,7 @@ export default async function PrivacyPage() {
       <h1 className="mt-1 font-serif text-4xl font-bold tracking-tight text-foreground">
         Privacy Policy
       </h1>
-      <div className="editorial-prose mt-6 rounded-lg border border-border bg-surface p-7 sm:p-9">
+      <div className="editorial-prose glass-card mt-6 rounded-2xl p-7 sm:p-9">
         <p>
           {settings.site_name} respects your privacy. This website is a public job vacancy
           publishing platform and does not require visitor registration, candidate profiles, or

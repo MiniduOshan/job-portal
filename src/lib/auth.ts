@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/lib/auth.config";
+import { isMockMode, mockStore } from "@/lib/mock-data";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -24,6 +25,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
 
         const email = parsed.data.email.trim().toLowerCase();
+
+        // UI preview mode (no PostgreSQL required while building UIs)
+        if (isMockMode()) {
+          const demoAdmin = mockStore.getAdmin();
+          const demoPassword = process.env.SEED_ADMIN_PASSWORD || "ChangeMe123!";
+          if (email === demoAdmin.email.toLowerCase() && parsed.data.password === demoPassword) {
+            return { ...demoAdmin };
+          }
+          return null;
+        }
+
         const admin = await prisma.admin.findUnique({
           where: { email },
           select: {

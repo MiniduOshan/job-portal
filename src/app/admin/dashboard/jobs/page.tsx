@@ -85,7 +85,7 @@ export default async function AdminJobsPage({ searchParams }: AdminJobsPageProps
       <form
         method="GET"
         action="/admin/dashboard/jobs"
-        className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[1.5fr_1fr_1fr_auto]"
+        className="glass-panel grid gap-3 rounded-2xl p-4 sm:grid-cols-[1.5fr_1fr_1fr_auto]"
       >
         <Input name="q" defaultValue={query} placeholder="Search title, company, or location..." />
         <Select name="status" defaultValue={status}>
@@ -153,10 +153,10 @@ export default async function AdminJobsPage({ searchParams }: AdminJobsPageProps
                         {JOB_STATUS_LABELS[effectiveStatus]}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted">
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
                       {job.expiresAt ? formatDate(job.expiresAt) : "No expiry"}
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted">{job.viewCount}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{job.viewCount}</td>
                     <td className="px-4 py-3">
                       <JobRowActions
                         jobId={job.id}

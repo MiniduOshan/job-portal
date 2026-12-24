@@ -18,7 +18,7 @@ export function CompanyAvatar({ name, logo, size = "md", className }: CompanyAva
     return (
       <div
         className={cn(
-          "relative shrink-0 overflow-hidden rounded-md border border-border bg-white p-1",
+          "relative shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
           SIZE_CLASSES[size],
           className
         )}
@@ -38,7 +38,7 @@ export function CompanyAvatar({ name, logo, size = "md", className }: CompanyAva
     <div
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-md border border-primary/15 bg-primary-soft font-semibold text-primary",
+        "flex shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 font-semibold text-emerald-700",
         SIZE_CLASSES[size],
         className
       )}

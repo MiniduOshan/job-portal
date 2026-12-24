@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { isMockMode, mockStore } from "@/lib/mock-data";
 import { siteConfig } from "@/config/site";
 
 export const siteSettingsSchema = z.object({
@@ -22,6 +23,7 @@ const DEFAULTS: SiteSettingsMap = {
 
 export const settingsService = {
   async getAll(): Promise<SiteSettingsMap> {
+    if (isMockMode()) return mockStore.getSettings();
     try {
       const rows = await prisma.siteSetting.findMany();
       const map = new Map(rows.map((r) => [r.key, r.value]));
@@ -39,6 +41,7 @@ export const settingsService = {
 
   async saveAll(input: SiteSettingsMap) {
     const data = siteSettingsSchema.parse(input);
+    if (isMockMode()) return mockStore.saveSettings(data);
     const entries = Object.entries(data) as Array<[keyof SiteSettingsMap, string | undefined]>;
     await prisma.$transaction(
       entries.map(([key, value]) =>

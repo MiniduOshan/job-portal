@@ -32,7 +32,7 @@ export default async function CategoriesPage() {
             <Link
               key={cat.id}
               href={`/categories/${cat.slug}`}
-              className="group flex flex-col justify-between rounded-lg border border-border bg-surface p-5 transition-all hover:border-primary/40 hover:shadow-sm"
+              className="glass-card glass-card-hover group flex flex-col justify-between rounded-2xl p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
