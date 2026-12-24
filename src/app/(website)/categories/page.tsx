@@ -4,8 +4,6 @@ import { ArrowRight, FolderOpen } from "lucide-react";
 import { categoryService } from "@/modules/categories/category.service";
 import { Badge } from "@/components/ui/badge";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Job Categories",
   description: "Browse open vacancies organized by industry, discipline, and function.",

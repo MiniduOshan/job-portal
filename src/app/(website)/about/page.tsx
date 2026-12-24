@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { settingsService } from "@/modules/settings/settings.service";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "About Us",
   description: "Learn how our editorial job publishing platform curates and shares open vacancies.",

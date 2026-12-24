@@ -1,3 +1,4 @@
+import { jobsFormAction } from "@/config/site";
 import { MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +19,7 @@ export function JobSearchBar({
 }: JobSearchBarProps) {
   return (
     <form
-      action="/jobs"
+      action={jobsFormAction}
       method="GET"
       role="search"
       aria-label="Search job vacancies"

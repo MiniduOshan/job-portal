@@ -1,3 +1,8 @@
+export const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
+export const jobsFormAction = staticExport
+  ? `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/jobs/`
+  : "/jobs";
+
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_SITE_NAME || "JobDispatch",
   url: (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, ""),

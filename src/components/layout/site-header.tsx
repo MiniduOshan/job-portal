@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Newspaper, Search, ShieldCheck } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { siteConfig, staticExport } from "@/config/site";
 
 interface SiteHeaderProps {
   siteName?: string;
@@ -59,13 +59,15 @@ export function SiteHeader({ siteName = siteConfig.name, announcement }: SiteHea
           >
             <Search className="h-4 w-4" />
           </Link>
-          <Link
-            href="/admin/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>Admin</span>
-          </Link>
+          {!staticExport && (
+            <Link
+              href="/admin/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Admin</span>
+            </Link>
+          )}
         </div>
       </div>
 

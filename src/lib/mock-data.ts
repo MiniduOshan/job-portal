@@ -1,3 +1,4 @@
+import { filterJobs } from "@/lib/filter-jobs";
 import type { AdminRole, EmploymentType, JobStatus, WorkMode } from "@prisma/client";
 import { slugify } from "@/lib/utils";
 import type {
@@ -580,36 +581,7 @@ export const mockStore = {
     const page = Math.max(1, filters.page ?? 1);
     const pageSize = Math.min(50, Math.max(1, filters.pageSize ?? 10));
 
-    let items = store.jobs.filter(isRecordActive).map(hydrateJob);
-
-    if (filters.query?.trim()) {
-      const q = filters.query.trim().toLowerCase();
-      items = items.filter(
-        (j) =>
-          j.title.toLowerCase().includes(q) ||
-          (j.summary ?? "").toLowerCase().includes(q) ||
-          (j.company?.name ?? "").toLowerCase().includes(q)
-      );
-    }
-    if (filters.categorySlug) {
-      items = items.filter((j) => j.category.slug === filters.categorySlug);
-    }
-    if (filters.companySlug) {
-      items = items.filter((j) => j.company?.slug === filters.companySlug);
-    }
-    if (filters.location?.trim()) {
-      const loc = filters.location.trim().toLowerCase();
-      items = items.filter((j) => j.location.toLowerCase().includes(loc));
-    }
-    if (filters.employmentType) {
-      items = items.filter((j) => j.employmentType === filters.employmentType);
-    }
-    if (filters.workMode) {
-      items = items.filter((j) => j.workMode === filters.workMode);
-    }
-    if (filters.featured) {
-      items = items.filter((j) => j.isFeatured);
-    }
+    const items = filterJobs(store.jobs.filter(isRecordActive).map(hydrateJob), filters);
 
     items.sort((a, b) => {
       if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;

@@ -1,3 +1,4 @@
+import { staticExport } from "@/config/site";
 import Link from "next/link";
 import { ArrowRight, Briefcase, FolderOpen, Star, TrendingUp } from "lucide-react";
 import { JobSearchBar } from "@/components/home/job-search-bar";
@@ -7,8 +8,6 @@ import { jobService } from "@/modules/jobs/job.service";
 import { categoryService } from "@/modules/categories/category.service";
 import { settingsService } from "@/modules/settings/settings.service";
 import { formatDate } from "@/lib/utils";
-
-export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [settings, categories, featuredResult, latestResult, locations] = await Promise.all([
@@ -135,13 +134,15 @@ export default async function HomePage() {
             ) : (
               <div className="rounded-lg border border-dashed border-border-strong bg-surface p-10 text-center">
                 <p className="font-medium text-foreground">No published jobs yet.</p>
-                <p className="mt-1 text-sm text-muted">
-                  Check back soon, or sign in to the{" "}
-                  <Link href="/admin/dashboard" className="text-primary underline">
-                    admin dashboard
-                  </Link>{" "}
-                  to publish your first vacancy.
-                </p>
+                {!staticExport && (
+                  <p className="mt-1 text-sm text-muted">
+                    Check back soon, or sign in to the{" "}
+                    <Link href="/admin/dashboard" className="text-primary underline">
+                      admin dashboard
+                    </Link>{" "}
+                    to publish your first vacancy.
+                  </p>
+                )}
               </div>
             )}
 

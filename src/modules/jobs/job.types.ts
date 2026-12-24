@@ -27,6 +27,11 @@ export type JobWithRelations = Prisma.JobGetPayload<{
   };
 }>;
 
+export type JobSummary = Pick<JobWithRelations,
+  | "id" | "slug" | "title" | "summary" | "location" | "employmentType" | "workMode"
+  | "salary" | "isFeatured" | "publishedAt" | "createdAt" | "company" | "category"
+>;
+
 export interface PublicJobFilters {
   query?: string;
   categorySlug?: string;

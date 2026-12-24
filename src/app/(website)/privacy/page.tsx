@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { settingsService } from "@/modules/settings/settings.service";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How this job publishing website handles visitor privacy and external links.",

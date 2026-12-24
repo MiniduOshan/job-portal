@@ -1,14 +1,15 @@
+import { staticExport } from "@/config/site";
+import { connection } from "next/server";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { settingsService } from "@/modules/settings/settings.service";
-
-export const dynamic = "force-dynamic";
 
 export default async function WebsiteLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  if (!staticExport) await connection();
   const settings = await settingsService.getAll();
 
   return (

@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Mail, Newspaper, ShieldCheck } from "lucide-react";
 import { settingsService } from "@/modules/settings/settings.service";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Contact Us",
   description: "Get in touch with our editorial desk about publishing vacancies or reporting issues.",

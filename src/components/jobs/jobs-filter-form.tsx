@@ -1,5 +1,6 @@
 "use client";
 
+import { jobsFormAction } from "@/config/site";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { EmploymentType, WorkMode } from "@prisma/client";
@@ -48,7 +49,7 @@ export function JobsFilterForm({
 
   return (
     <form
-      action="/jobs"
+      action={jobsFormAction}
       method="GET"
       onSubmit={handleSubmit}
       className="glass-panel mb-8 grid gap-3 rounded-2xl p-5 sm:grid-cols-2 lg:grid-cols-6"
