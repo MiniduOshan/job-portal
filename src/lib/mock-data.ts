@@ -490,8 +490,7 @@ You will automate deployments, strengthen backup/restore drills, and work closel
     site_description:
       "JobDispatch is an editorial job publishing platform connecting readers with verified vacancies and direct employer application links.",
     contact_email: "hello@jobdispatch.local",
-    announcement_banner:
-      "UI Preview Mode — sample vacancies loaded locally without PostgreSQL.",
+    announcement_banner: "",
   };
 
   return { admin, categories, companies, tags, jobs, settings };

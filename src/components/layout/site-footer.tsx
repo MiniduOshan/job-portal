@@ -86,11 +86,6 @@ export function SiteFooter({
                   Privacy Policy
                 </Link>
               </li>
-              <li>
-                <Link href="/admin/login" className="transition-colors hover:text-primary">
-                  Editor Login
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
@@ -100,9 +95,12 @@ export function SiteFooter({
             &copy; {year} {siteName}. All vacancy listings link directly to employers&apos; external
             application portals or contact details.
           </p>
-          <p>
+          <p className="flex items-center gap-4">
             <Link href="/sitemap.xml" className="hover:text-primary">
               Sitemap
+            </Link>
+            <Link href="/admin/login" className="text-slate-400 transition-colors hover:text-primary">
+              Staff Login
             </Link>
           </p>
         </div>

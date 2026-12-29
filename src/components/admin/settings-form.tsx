@@ -117,18 +117,6 @@ export function SettingsForm({ initialSettings, canEdit }: SettingsFormProps) {
             />
           </div>
 
-          <div>
-            <Label htmlFor="announcement_banner">Top Announcement Banner (Optional)</Label>
-            <Input
-              id="announcement_banner"
-              value={values.announcement_banner ?? ""}
-              onChange={(e) => setValues((v) => ({ ...v, announcement_banner: e.target.value }))}
-              placeholder="Leave blank to hide the banner."
-              disabled={!canEdit}
-              className="mt-1.5"
-            />
-          </div>
-
           {canEdit ? (
             <Button type="submit" disabled={isPending}>
               {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
