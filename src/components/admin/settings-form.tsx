@@ -41,7 +41,7 @@ export function SettingsForm({ initialSettings, canEdit }: SettingsFormProps) {
       <CardHeader>
         <CardTitle>Publication Settings</CardTitle>
         <CardDescription>
-          Control public masthead branding, contact email, and announcement banner.
+          Control public masthead branding, homepage headline, and editorial contact email.
         </CardDescription>
       </CardHeader>
       <CardContent>

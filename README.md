@@ -418,7 +418,6 @@ DIRECT_URL="postgresql://username:password@localhost:5432/job_posting_db"
 AUTH_SECRET="your-secret-key"
 
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
-USE_MOCK_DATA="false"
 STORAGE_DRIVER="local" # or "s3" (Neon S3 / AWS S3-compatible) or "r2" (Cloudflare R2)
 ```
 
