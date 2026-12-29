@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { siteConfig, staticExport } from "@/config/site";
 
 interface SiteFooterProps {
   siteName?: string;
@@ -99,9 +99,11 @@ export function SiteFooter({
             <Link href="/sitemap.xml" className="hover:text-primary">
               Sitemap
             </Link>
-            <Link href="/admin/login" className="text-slate-400 transition-colors hover:text-primary">
-              Staff Login
-            </Link>
+            {!staticExport && (
+              <Link href="/admin/login" className="text-slate-400 transition-colors hover:text-primary">
+                Staff Login
+              </Link>
+            )}
           </p>
         </div>
       </div>

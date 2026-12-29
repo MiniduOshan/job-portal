@@ -19,7 +19,6 @@ try {
     env: {
       ...process.env,
       NEXT_PUBLIC_STATIC_EXPORT: "true",
-      USE_MOCK_DATA: "true",
     },
   });
   rmSync("out", { recursive: true, force: true });

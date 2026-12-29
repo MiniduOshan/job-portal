@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
 
-export const runtime = "edge";
+export const dynamic = "force-static";
 export const alt = `${siteConfig.name} — Verified Job Vacancies`;
 export const size = {
   width: 1200,
