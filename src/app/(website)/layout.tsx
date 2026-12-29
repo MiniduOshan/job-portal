@@ -14,10 +14,7 @@ export default async function WebsiteLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader
-        siteName={settings.site_name}
-        announcement={settings.announcement_banner}
-      />
+      <SiteHeader siteName={settings.site_name} />
       <main className="flex-1">{children}</main>
       <SiteFooter
         siteName={settings.site_name}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
-import { siteConfig, staticExport } from "@/config/site";
+import { siteConfig } from "@/config/site";
 
 interface SiteFooterProps {
   siteName?: string;
@@ -86,13 +86,6 @@ export function SiteFooter({
                   Privacy Policy
                 </Link>
               </li>
-              {!staticExport && (
-                <li>
-                  <Link href="/admin/login" className="transition-colors hover:text-primary">
-                    Editor Login
-                  </Link>
-                </li>
-              )}
             </ul>
           </div>
         </div>
@@ -102,9 +95,12 @@ export function SiteFooter({
             &copy; {year} {siteName}. All vacancy listings link directly to employers&apos; external
             application portals or contact details.
           </p>
-          <p>
+          <p className="flex items-center gap-4">
             <Link href="/sitemap.xml" className="hover:text-primary">
               Sitemap
+            </Link>
+            <Link href="/admin/login" className="text-slate-400 transition-colors hover:text-primary">
+              Staff Login
             </Link>
           </p>
         </div>

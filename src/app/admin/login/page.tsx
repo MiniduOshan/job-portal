@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowLeft, Newspaper } from "lucide-react";
 import { LoginForm } from "@/components/admin/login-form";
 import { settingsService } from "@/modules/settings/settings.service";
-import { isMockMode } from "@/lib/mock-data";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +13,6 @@ export const metadata: Metadata = {
 
 export default async function AdminLoginPage() {
   const settings = await settingsService.getAll();
-  const mockMode = isMockMode();
-  const demoEmail = process.env.SEED_ADMIN_EMAIL || "admin@jobdispatch.local";
-  const demoPassword = process.env.SEED_ADMIN_PASSWORD || "ChangeMe123!";
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
@@ -32,17 +28,6 @@ export default async function AdminLoginPage() {
             Sign in with your administrator or editor account.
           </p>
         </div>
-
-        {mockMode ? (
-          <div className="mb-5 rounded-md border border-primary/25 bg-primary-soft/60 px-3.5 py-2.5 text-xs text-foreground">
-            <p className="font-semibold text-primary">UI Preview Mode (No Database)</p>
-            <p className="mt-1 text-muted">
-              Email: <code className="font-mono text-foreground">{demoEmail}</code>
-              <br />
-              Password: <code className="font-mono text-foreground">{demoPassword}</code>
-            </p>
-          </div>
-        ) : null}
 
         <LoginForm />
 

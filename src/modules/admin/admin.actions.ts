@@ -3,9 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
-import type { JobStatus } from "@prisma/client";
+import type { AdminRole, JobStatus } from "@prisma/client";
 import { signIn, signOut } from "@/lib/auth";
 import { requireAdmin } from "@/modules/auth/auth.service";
+import {
+  adminUsersService,
+  changePasswordSchema,
+  createAdminUserSchema,
+  type ChangePasswordInput,
+  type CreateAdminUserInput,
+} from "@/modules/admins/admin-users.service";
 import { jobFormSchema, type JobFormInput } from "@/modules/jobs/job.schema";
 import { jobService } from "@/modules/jobs/job.service";
 import { categoryFormSchema, type CategoryFormInput } from "@/modules/categories/category.schema";
@@ -302,6 +309,59 @@ export async function saveSettingsAction(input: SiteSettingsMap): Promise<Action
     }
     await settingsService.saveAll(parsed.data);
     revalidatePublicSite();
+    revalidatePath("/admin/dashboard/settings");
+    return { ok: true };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}
+
+/* ---------- Admin Users & Password ---------- */
+
+export async function changePasswordAction(input: ChangePasswordInput): Promise<ActionResult> {
+  try {
+    const current = await requireAdmin(["ADMIN", "EDITOR"]);
+    const parsed = changePasswordSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: "Please fix the highlighted password fields.",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+    await adminUsersService.changePassword(current.id, parsed.data);
+    return { ok: true };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}
+
+export async function createAdminUserAction(input: CreateAdminUserInput): Promise<ActionResult> {
+  try {
+    await requireAdmin(["ADMIN"]);
+    const parsed = createAdminUserSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: "Please check the staff account fields.",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+    await adminUsersService.create(parsed.data);
+    revalidatePath("/admin/dashboard/settings");
+    return { ok: true };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}
+
+export async function updateAdminRoleAction(
+  targetId: string,
+  role: AdminRole
+): Promise<ActionResult> {
+  try {
+    const current = await requireAdmin(["ADMIN"]);
+    await adminUsersService.updateRole(targetId, role, current.id);
     revalidatePath("/admin/dashboard/settings");
     return { ok: true };
   } catch (error) {

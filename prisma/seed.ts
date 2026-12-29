@@ -391,7 +391,7 @@ You will automate deployments, strengthen backup/restore drills, and work closel
     { key: "contact_email", value: "hello@jobdispatch.local" },
     {
       key: "announcement_banner",
-      value: "New roles are reviewed and published daily by our editorial desk.",
+      value: "",
     },
   ];
 

@@ -1,10 +1,10 @@
-# Contabo VPS Deployment Guide
+# Contabo VPS Deployment Guide (No Docker — GitHub Actions + PM2 + Nginx)
 
-This guide describes a VPS setup using **PM2**, **PostgreSQL 16**, and **Nginx**. The repository currently deploys the static preview to GitHub Pages. Automated VPS releases require a separate workflow.
+This guide sets up automated **CI/CD** to your Contabo Ubuntu VPS using **GitHub Actions**, **PM2**, **PostgreSQL 16**, and **Nginx** — with **no Docker required**.
 
 ## How the Pipeline Works
 - **CI (`.github/workflows/ci.yml`):** Runs automatically on pushes to `main` and `pre-dev(*)` branches and on PRs to `main`. Checks Prisma generation, TypeScript (`typecheck`), and `next build`.
-- **VPS release steps** for a separate GitHub Actions workflow
+- **CD (`.github/workflows/deploy.yml`):** Runs on pushes to `main` (or manually via **Actions → CD - Deploy to Contabo VPS → Run workflow**).
   1. Builds the Next.js standalone bundle on GitHub Actions (saves RAM/CPU on Contabo).
   2. Uploads `release.tar.gz` over SSH/SCP to `$CONTABO_APP_DIR/tmp`.
   3. Links persistent `shared/.env` and `shared/uploads`.
@@ -56,9 +56,9 @@ Paste (replace placeholder values):
 ```env
 NEXT_PUBLIC_APP_URL="https://your-domain.com"
 NEXT_PUBLIC_SITE_NAME="JobDispatch"
-USE_MOCK_DATA="false"
 
 DATABASE_URL="postgresql://jobportal:REPLACE_WITH_STRONG_PASSWORD@127.0.0.1:5432/jobportal?schema=public"
+DIRECT_URL="postgresql://jobportal:REPLACE_WITH_STRONG_PASSWORD@127.0.0.1:5432/jobportal?schema=public"
 
 # Generate with: openssl rand -base64 32
 AUTH_SECRET="REPLACE_WITH_32_PLUS_CHAR_RANDOM_SECRET"

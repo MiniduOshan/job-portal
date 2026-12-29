@@ -41,7 +41,7 @@ export function SettingsForm({ initialSettings, canEdit }: SettingsFormProps) {
       <CardHeader>
         <CardTitle>Publication Settings</CardTitle>
         <CardDescription>
-          Control public masthead branding, contact email, and announcement banner.
+          Control public masthead branding, homepage headline, and editorial contact email.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -113,18 +113,6 @@ export function SettingsForm({ initialSettings, canEdit }: SettingsFormProps) {
               onChange={(e) => setValues((v) => ({ ...v, contact_email: e.target.value }))}
               disabled={!canEdit}
               required
-              className="mt-1.5"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="announcement_banner">Top Announcement Banner (Optional)</Label>
-            <Input
-              id="announcement_banner"
-              value={values.announcement_banner ?? ""}
-              onChange={(e) => setValues((v) => ({ ...v, announcement_banner: e.target.value }))}
-              placeholder="Leave blank to hide the banner."
-              disabled={!canEdit}
               className="mt-1.5"
             />
           </div>
