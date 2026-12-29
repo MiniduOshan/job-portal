@@ -308,8 +308,9 @@ job-posting-website/
 │
 ├── .env.example
 ├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
+├── ecosystem.config.cjs
+├── nginx/
+│   └── contabo.nginx.conf
 ├── package.json
 ├── tsconfig.json
 └── README.md
