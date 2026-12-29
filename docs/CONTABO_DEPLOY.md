@@ -59,6 +59,7 @@ NEXT_PUBLIC_SITE_NAME="JobDispatch"
 USE_MOCK_DATA="false"
 
 DATABASE_URL="postgresql://jobportal:REPLACE_WITH_STRONG_PASSWORD@127.0.0.1:5432/jobportal?schema=public"
+DIRECT_URL="postgresql://jobportal:REPLACE_WITH_STRONG_PASSWORD@127.0.0.1:5432/jobportal?schema=public"
 
 # Generate with: openssl rand -base64 32
 AUTH_SECRET="REPLACE_WITH_32_PLUS_CHAR_RANDOM_SECRET"
