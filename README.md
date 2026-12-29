@@ -38,8 +38,7 @@ The platform focuses on job vacancy publishing rather than recruitment managemen
 | Authentication | Auth.js |
 | Validation | Zod |
 | Image Storage | Cloudflare R2 |
-| Deployment | Docker |
-| Reverse Proxy | Nginx |
+| Deployment | Contabo VPS (PM2 + Nginx) |
 | CI/CD | GitHub Actions |
 
 ## Main Features
@@ -467,37 +466,17 @@ The project will be developed in the following phases.
 
 ## Deployment Architecture
 
-The initial deployment is designed for a VPS or cloud virtual machine.
+GitHub Actions builds the standalone application on pushes to `main` and deploys it to the Contabo VPS. The release workflow applies database migrations, switches the live release, and verifies application health.
 
 ```mermaid
 flowchart TD
-    USERS[Visitors / Admin]
-    CF[Cloudflare DNS / CDN]
-    NGINX[Nginx Reverse Proxy]
-    APP[Next.js Docker Container]
-
-    DB[(PostgreSQL)]
-    R2[Cloudflare R2 / S3]
-    REDIS[(Redis - Optional)]
-
-    USERS --> CF
-    CF --> NGINX
-    NGINX --> APP
-
-    APP --> DB
-    APP --> R2
-    APP --> REDIS
+    GIT[Push to main] --> ACTIONS[GitHub Actions]
+    ACTIONS --> BUILD[Next.js standalone build]
+    BUILD --> VPS[Contabo VPS with PM2 and Nginx]
+    USERS[Visitors and admins] --> VPS
 ```
 
-### Deployment Components
-
-- Next.js application running in Docker.
-- PostgreSQL database.
-- Nginx reverse proxy.
-- SSL certificate.
-- Cloudflare DNS and CDN.
-- Cloudflare R2 or AWS S3 for file storage.
-- GitHub Actions for CI/CD.
+The deployment guide in `docs/CONTABO_DEPLOY.md` covers VPS setup and required GitHub secrets.
 
 ## Future Enhancements
 

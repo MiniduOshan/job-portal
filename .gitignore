@@ -14,6 +14,7 @@ node_modules
 # Next.js
 /.next/
 /out/
+/.pages-build-*/
 
 # Production
 /build
@@ -46,5 +47,5 @@ next-env.d.ts
 /public/uploads/*
 !/public/uploads/.gitkeep
 
-# Docker local volumes
+# Local PostgreSQL data
 /postgres_data/

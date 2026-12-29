@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { staticExport } from "@/config/site";
 import { ArrowUpRight, Briefcase, Clock, MapPin, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CompanyAvatar } from "@/components/jobs/company-avatar";
@@ -6,16 +7,18 @@ import {
   EMPLOYMENT_TYPE_LABELS,
   WORK_MODE_LABELS,
   cn,
+  formatDate,
   formatRelativeDate,
 } from "@/lib/utils";
-import type { JobWithRelations } from "@/modules/jobs/job.types";
+import type { JobSummary } from "@/modules/jobs/job.types";
 
 interface JobCardProps {
-  job: JobWithRelations;
+  job: JobSummary;
   featuredStyle?: boolean;
 }
 
 export function JobCard({ job, featuredStyle = false }: JobCardProps) {
+  const formatPostedDate = staticExport ? formatDate : formatRelativeDate;
   const companyName = job.company?.name ?? "Direct Employer";
 
   return (
@@ -88,7 +91,7 @@ export function JobCard({ job, featuredStyle = false }: JobCardProps) {
         </div>
         <span className="inline-flex items-center gap-1">
           <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-          {formatRelativeDate(job.publishedAt ?? job.createdAt)}
+          {formatPostedDate(job.publishedAt ?? job.createdAt)}
         </span>
       </div>
     </article>

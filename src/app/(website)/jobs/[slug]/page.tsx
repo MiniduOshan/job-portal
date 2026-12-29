@@ -15,7 +15,7 @@ import {
   Star,
 } from "lucide-react";
 import { jobService } from "@/modules/jobs/job.service";
-import { siteConfig } from "@/config/site";
+import { siteConfig, staticExport } from "@/config/site";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CompanyAvatar } from "@/components/jobs/company-avatar";
@@ -29,7 +29,11 @@ import {
   getSafeExternalUrl,
 } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  if (!staticExport) return [];
+  const entries = await jobService.getSitemapJobs();
+  return entries.map(({ slug }) => ({ slug }));
+}
 
 interface JobDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -73,7 +77,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   }
 
   // Record view count non-blockingly for analytics (FR-22)
-  await jobService.recordView(job.id).catch(() => {});
+  if (!staticExport) await jobService.recordView(job.id).catch(() => {});
 
   const relatedJobs = await jobService.getRelated(job.id, job.categoryId, 3);
   const safeApplyUrl = getSafeExternalUrl(job.applicationUrl);
@@ -172,10 +176,12 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
               <Calendar className="h-4 w-4" aria-hidden="true" />
               Posted {formatDate(job.publishedAt ?? job.createdAt)}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Eye className="h-4 w-4" aria-hidden="true" />
-              {job.viewCount + 1} views
-            </span>
+            {!staticExport && (
+              <span className="inline-flex items-center gap-1.5">
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                {job.viewCount + 1} views
+              </span>
+            )}
           </div>
 
           {job.summary ? (
