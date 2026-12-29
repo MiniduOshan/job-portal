@@ -393,11 +393,11 @@ Make sure the following are installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/MiniduOshan/job-posting-website.git
+git clone https://github.com/MiniduOshan/job-portal.git
 ```
 
 ```bash
-cd job-posting-website
+cd job-portal
 ```
 
 ### 2. Install Dependencies
@@ -408,17 +408,20 @@ npm install
 
 ### 3. Configure Environment Variables
 
-Create a `.env` file in the project root.
+Copy `.env.example` to `.env` in the project root and update the values:
 
 ```env
 DATABASE_URL="postgresql://username:password@localhost:5432/job_posting_db"
+DIRECT_URL="postgresql://username:password@localhost:5432/job_posting_db"
 
 AUTH_SECRET="your-secret-key"
 
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
+USE_MOCK_DATA="false"
+STORAGE_DRIVER="local" # or "s3" (Neon S3 / AWS S3-compatible) or "r2" (Cloudflare R2)
 ```
 
-Additional environment variables for storage and authentication providers can be introduced as those integrations are implemented.
+For Neon PostgreSQL, set `DATABASE_URL` to the **pooled** connection string and `DIRECT_URL` to the **unpooled/direct** connection string. See `.env.example` for optional `s3` and `r2` object storage variables.
 
 ### 4. Configure Prisma
 
@@ -426,10 +429,11 @@ Additional environment variables for storage and authentication providers can be
 npx prisma generate
 ```
 
-Run database migrations:
+Run database migrations and seed sample LKR data:
 
 ```bash
-npx prisma migrate dev --name init
+npx prisma migrate deploy
+npm run db:seed
 ```
 
 ### 5. Start Development Server
@@ -450,16 +454,16 @@ The project will be developed in the following phases.
 
 | Phase | Development Task | Status |
 |---|---|---|
-| 01 | Next.js project setup and UI | Not Started |
-| 02 | PostgreSQL and Prisma database | Not Started |
-| 03 | Admin authentication | Not Started |
-| 04 | Admin dashboard | Not Started |
-| 05 | Job CRUD operations | Not Started |
-| 06 | Categories and companies | Not Started |
-| 07 | Public job listing and details | Not Started |
-| 08 | Search and filters | Not Started |
-| 09 | SEO and sitemap | Not Started |
-| 10 | Deployment | Not Started |
+| 01 | Next.js project setup and UI | Completed |
+| 02 | PostgreSQL and Prisma database | Completed |
+| 03 | Admin authentication | Completed |
+| 04 | Admin dashboard | Completed |
+| 05 | Job CRUD operations | Completed |
+| 06 | Categories and companies | Completed |
+| 07 | Public job listing and details | Completed |
+| 08 | Search and filters | Completed |
+| 09 | SEO and sitemap | Completed |
+| 10 | Deployment | In Progress (CI/CD & Contabo guide ready — see `docs/CONTABO_DEPLOY.md`) |
 
 ## Deployment Architecture
 
@@ -525,20 +529,20 @@ All job applications will be handled through external application links or emplo
 
 ## Acceptance Criteria
 
-- [ ] Administrators and editors can securely log in.
-- [ ] Authorised users can create job vacancies.
-- [ ] Job vacancies can be saved as drafts.
-- [ ] Draft vacancies remain hidden from the public.
-- [ ] Published vacancies appear on the public website.
-- [ ] Visitors can search jobs by title.
-- [ ] Visitors can filter jobs by category and location.
-- [ ] Visitors can view complete job information.
-- [ ] External Apply Now links work correctly.
-- [ ] Expired and archived jobs are excluded from active listings.
-- [ ] Administrators can manage categories.
-- [ ] Administrators can manage company information.
-- [ ] Public job pages provide appropriate SEO metadata.
-- [ ] Eligible job URLs are included in the sitemap.
+- [x] Administrators and editors can securely log in.
+- [x] Authorised users can create job vacancies.
+- [x] Job vacancies can be saved as drafts.
+- [x] Draft vacancies remain hidden from the public.
+- [x] Published vacancies appear on the public website.
+- [x] Visitors can search jobs by title.
+- [x] Visitors can filter jobs by category and location.
+- [x] Visitors can view complete job information.
+- [x] External Apply Now links work correctly.
+- [x] Expired and archived jobs are excluded from active listings.
+- [x] Administrators can manage categories.
+- [x] Administrators can manage company information.
+- [x] Public job pages provide appropriate SEO metadata.
+- [x] Eligible job URLs are included in the sitemap.
 
 ## License
 
