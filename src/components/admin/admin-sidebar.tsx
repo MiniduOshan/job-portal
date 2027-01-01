@@ -48,13 +48,25 @@ export function AdminSidebar({ siteName, userName, userEmail, role }: AdminSideb
             </p>
           </div>
         </Link>
-        <Link
-          href="/"
-          target="_blank"
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 lg:hidden"
-        >
-          Site <ExternalLink className="h-3 w-3" />
-        </Link>
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Site <ExternalLink className="h-3 w-3" />
+          </Link>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              aria-label="Sign Out"
+              title="Sign Out"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
       </div>
 
       <nav

@@ -32,7 +32,7 @@ export function JobCard({ job, featuredStyle = false }: JobCardProps) {
             <div className="mb-1 flex items-center gap-2">
               <Link
                 href={`/categories/${job.category.slug}`}
-                className="truncate text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
+                className="relative z-10 truncate text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
               >
                 {job.category.name}
               </Link>

@@ -115,3 +115,29 @@ export function parsePaginationParam(value: string | string[] | undefined, fallb
   if (Number.isNaN(parsed) || parsed < 1) return fallback;
   return parsed;
 }
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string | null | undefined): boolean {
+  return Boolean(value && UUID_REGEX.test(value));
+}
+
+export function parseEnumParam<T extends string>(
+  value: string | null | undefined,
+  allowed: readonly T[]
+): T | undefined {
+  if (!value) return undefined;
+  return (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
+}
+
+export const EMPLOYMENT_TYPE_VALUES = [
+  "FULL_TIME",
+  "PART_TIME",
+  "CONTRACT",
+  "INTERNSHIP",
+  "FREELANCE",
+  "TEMPORARY",
+] as const;
+
+export const WORK_MODE_VALUES = ["ONSITE", "REMOTE", "HYBRID"] as const;
+export const JOB_STATUS_VALUES = ["DRAFT", "PUBLISHED", "EXPIRED", "ARCHIVED"] as const;

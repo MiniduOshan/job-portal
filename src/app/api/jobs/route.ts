@@ -3,18 +3,42 @@ import type { EmploymentType, WorkMode } from "@prisma/client";
 import { jobService } from "@/modules/jobs/job.service";
 import { requireAdmin } from "@/modules/auth/auth.service";
 import { jobFormSchema } from "@/modules/jobs/job.schema";
-import { parsePaginationParam } from "@/lib/utils";
+import {
+  EMPLOYMENT_TYPE_VALUES,
+  WORK_MODE_VALUES,
+  parseEnumParam,
+  parsePaginationParam,
+} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
+    const rawType = searchParams.get("type");
+    const rawMode = searchParams.get("mode");
+
+    const employmentType = parseEnumParam<EmploymentType>(rawType, EMPLOYMENT_TYPE_VALUES);
+    if (rawType && !employmentType) {
+      return NextResponse.json(
+        { error: `Invalid employment type "${rawType}".` },
+        { status: 400 }
+      );
+    }
+
+    const workMode = parseEnumParam<WorkMode>(rawMode, WORK_MODE_VALUES);
+    if (rawMode && !workMode) {
+      return NextResponse.json(
+        { error: `Invalid work mode "${rawMode}".` },
+        { status: 400 }
+      );
+    }
+
     const result = await jobService.listPublic({
       query: searchParams.get("q") ?? undefined,
       categorySlug: searchParams.get("category") ?? undefined,
       companySlug: searchParams.get("company") ?? undefined,
       location: searchParams.get("location") ?? undefined,
-      employmentType: (searchParams.get("type") as EmploymentType) || undefined,
-      workMode: (searchParams.get("mode") as WorkMode) || undefined,
+      employmentType,
+      workMode,
       featured: searchParams.get("featured") === "true" ? true : undefined,
       page: parsePaginationParam(searchParams.get("page") ?? undefined, 1),
       pageSize: parsePaginationParam(searchParams.get("pageSize") ?? undefined, 10),
@@ -30,7 +54,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const admin = await requireAdmin(["ADMIN", "EDITOR"]);
-    const body = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
+    }
     const parsed = jobFormSchema.safeParse(body);
 
     if (!parsed.success) {

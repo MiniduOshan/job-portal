@@ -16,16 +16,15 @@ export type JobWithRelations = Prisma.JobGetPayload<{
         description: true;
       };
     };
-    admin: {
-      select: { id: true; name: true; email: true };
-    };
     tags: {
       include: {
         tag: { select: { id: true; name: true; slug: true } };
       };
     };
   };
-}>;
+}> & {
+  admin?: { id: string; name: string; email: string };
+};
 
 export interface PublicJobFilters {
   query?: string;

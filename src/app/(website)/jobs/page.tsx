@@ -7,7 +7,12 @@ import { PaginationNav } from "@/components/jobs/pagination-nav";
 import { Button } from "@/components/ui/button";
 import { jobService } from "@/modules/jobs/job.service";
 import { categoryService } from "@/modules/categories/category.service";
-import { parsePaginationParam } from "@/lib/utils";
+import {
+  EMPLOYMENT_TYPE_VALUES,
+  WORK_MODE_VALUES,
+  parseEnumParam,
+  parsePaginationParam,
+} from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -29,8 +34,11 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
   const query = getParam(params.q);
   const categorySlug = getParam(params.category);
   const location = getParam(params.location);
-  const employmentTypeRaw = getParam(params.type) as EmploymentType | "";
-  const workModeRaw = getParam(params.mode) as WorkMode | "";
+  const employmentType = parseEnumParam<EmploymentType>(
+    getParam(params.type),
+    EMPLOYMENT_TYPE_VALUES
+  );
+  const workMode = parseEnumParam<WorkMode>(getParam(params.mode), WORK_MODE_VALUES);
   const featured = getParam(params.featured) === "true";
   const page = parsePaginationParam(params.page, 1);
 
@@ -41,8 +49,8 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
       query: query || undefined,
       categorySlug: categorySlug || undefined,
       location: location || undefined,
-      employmentType: employmentTypeRaw || undefined,
-      workMode: workModeRaw || undefined,
+      employmentType,
+      workMode,
       featured: featured || undefined,
       page,
       pageSize: 10,
@@ -50,7 +58,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
   ]);
 
   const hasFilters = Boolean(
-    query || categorySlug || location || employmentTypeRaw || workModeRaw || featured
+    query || categorySlug || location || employmentType || workMode || featured
   );
 
   return (
@@ -75,8 +83,8 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
         query={query}
         categorySlug={categorySlug}
         location={location}
-        employmentType={employmentTypeRaw}
-        workMode={workModeRaw}
+        employmentType={employmentType ?? ""}
+        workMode={workMode ?? ""}
         featured={featured}
         hasFilters={hasFilters}
       />
@@ -110,8 +118,8 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
           q: query || undefined,
           category: categorySlug || undefined,
           location: location || undefined,
-          type: employmentTypeRaw || undefined,
-          mode: workModeRaw || undefined,
+          type: employmentType,
+          mode: workMode,
           featured: featured ? "true" : undefined,
         }}
       />

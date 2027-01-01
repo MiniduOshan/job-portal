@@ -8,7 +8,7 @@ import type {
   PublicJobFilters,
 } from "./job.types";
 
-export const jobInclude = {
+export const publicJobInclude = {
   category: {
     select: { id: true, name: true, slug: true },
   },
@@ -23,13 +23,17 @@ export const jobInclude = {
       description: true,
     },
   },
-  admin: {
-    select: { id: true, name: true, email: true },
-  },
   tags: {
     include: {
       tag: { select: { id: true, name: true, slug: true } },
     },
+  },
+} satisfies Prisma.JobInclude;
+
+export const jobInclude = {
+  ...publicJobInclude,
+  admin: {
+    select: { id: true, name: true, email: true },
   },
 } satisfies Prisma.JobInclude;
 
@@ -91,7 +95,7 @@ export const jobRepository = {
     const [items, total] = await Promise.all([
       prisma.job.findMany({
         where,
-        include: jobInclude,
+        include: publicJobInclude,
         orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
         skip,
         take: pageSize,
@@ -121,7 +125,7 @@ export const jobRepository = {
   async findBySlug(slug: string): Promise<JobWithRelations | null> {
     return prisma.job.findUnique({
       where: { slug },
-      include: jobInclude,
+      include: publicJobInclude,
     });
   },
 
@@ -139,7 +143,7 @@ export const jobRepository = {
         categoryId,
         id: { not: jobId },
       },
-      include: jobInclude,
+      include: publicJobInclude,
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       take,
     });
@@ -152,7 +156,7 @@ export const jobRepository = {
         ...activePublicJobWhere(),
         id: { notIn: excludeIds },
       },
-      include: jobInclude,
+      include: publicJobInclude,
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       take: take - sameCategory.length,
     });

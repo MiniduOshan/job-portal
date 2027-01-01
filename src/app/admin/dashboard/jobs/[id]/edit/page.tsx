@@ -4,7 +4,7 @@ import { jobService } from "@/modules/jobs/job.service";
 import { categoryService } from "@/modules/categories/category.service";
 import { companyService } from "@/modules/companies/company.service";
 import { JobForm } from "@/components/admin/job-form";
-import { toDateInputValue } from "@/lib/utils";
+import { isUuid, toDateInputValue } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +19,7 @@ interface EditJobPageProps {
 
 export default async function EditJobPage({ params }: EditJobPageProps) {
   const { id } = await params;
+  if (!isUuid(id)) notFound();
   const [job, categories, companies] = await Promise.all([
     jobService.getAdminById(id),
     categoryService.listAdmin(),

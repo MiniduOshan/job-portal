@@ -187,12 +187,15 @@ export const jobService = {
     const existing = await prisma.job.findUnique({ where: { id } });
     if (!existing) throw new Error("Job not found.");
 
+    const isExpiredDate = existing.expiresAt && existing.expiresAt.getTime() <= Date.now();
     return prisma.job.update({
       where: { id },
       data: {
         status,
         publishedAt:
           status === "PUBLISHED" ? existing.publishedAt ?? new Date() : existing.publishedAt,
+        // Clear a past closing date when explicitly re-publishing so the job goes live immediately
+        expiresAt: status === "PUBLISHED" && isExpiredDate ? null : existing.expiresAt,
       },
     });
   },

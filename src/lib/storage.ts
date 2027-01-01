@@ -18,10 +18,35 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/webp": "webp",
   "image/gif": "gif",
-  "image/svg+xml": "svg",
 };
 
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+
+function matchesImageSignature(buffer: Buffer, mimeType: string): boolean {
+  if (buffer.length < 12) return false;
+  if (mimeType === "image/png") {
+    return (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    );
+  }
+  if (mimeType === "image/jpeg") {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (mimeType === "image/gif") {
+    const header = buffer.subarray(0, 6).toString("ascii");
+    return header === "GIF87a" || header === "GIF89a";
+  }
+  if (mimeType === "image/webp") {
+    return (
+      buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buffer.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  return false;
+}
 
 function resolveStorageDriver(): StorageDriver {
   const raw = (process.env.STORAGE_DRIVER || "local").trim().toLowerCase();
@@ -32,13 +57,16 @@ function resolveStorageDriver(): StorageDriver {
 export async function uploadImageFile(file: File, folder = "logos"): Promise<UploadResult> {
   const ext = ALLOWED_IMAGE_TYPES[file.type];
   if (!ext) {
-    throw new Error("Unsupported file type. Allowed formats: PNG, JPG, WEBP, GIF, SVG.");
+    throw new Error("Unsupported file type. Allowed formats: PNG, JPG, WEBP, GIF.");
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     throw new Error("File is too large. Maximum allowed size is 2 MB.");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  if (!matchesImageSignature(buffer, file.type)) {
+    throw new Error("Invalid image file content. Please upload a real PNG, JPG, WEBP, or GIF.");
+  }
   const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${ext}`;
   const objectKey = `${folder}/${uniqueName}`;
   const driver = resolveStorageDriver();

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { jobService } from "@/modules/jobs/job.service";
 import { categoryService } from "@/modules/categories/category.service";
+import { companyService } from "@/modules/companies/company.service";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const [jobs, categories] = await Promise.all([
+    const [jobs, categories, companies] = await Promise.all([
       jobService.getSitemapJobs(),
       categoryService.listPublic(),
+      companyService.listPublic(),
     ]);
 
     const jobEntries: MetadataRoute.Sitemap = jobs.map((job) => ({
@@ -35,7 +37,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-    return [...staticRoutes, ...categoryEntries, ...jobEntries];
+    const companyEntries: MetadataRoute.Sitemap = companies.map((comp) => ({
+      url: `${siteConfig.url}/companies/${comp.slug}`,
+      changeFrequency: "weekly",
+      priority: 0.65,
+    }));
+
+    return [...staticRoutes, ...categoryEntries, ...companyEntries, ...jobEntries];
   } catch {
     return staticRoutes;
   }

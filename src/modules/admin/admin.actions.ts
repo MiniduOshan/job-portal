@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
-import type { AdminRole, JobStatus } from "@prisma/client";
+import { Prisma, type AdminRole, type JobStatus } from "@prisma/client";
+import { z } from "zod";
 import { signIn, signOut } from "@/lib/auth";
 import { requireAdmin } from "@/modules/auth/auth.service";
 import {
@@ -13,7 +14,7 @@ import {
   type ChangePasswordInput,
   type CreateAdminUserInput,
 } from "@/modules/admins/admin-users.service";
-import { jobFormSchema, type JobFormInput } from "@/modules/jobs/job.schema";
+import { jobFormSchema, jobStatusEnum, type JobFormInput } from "@/modules/jobs/job.schema";
 import { jobService } from "@/modules/jobs/job.service";
 import { categoryFormSchema, type CategoryFormInput } from "@/modules/categories/category.schema";
 import { categoryService } from "@/modules/categories/category.service";
@@ -28,7 +29,22 @@ export interface ActionResult<T = undefined> {
   data?: T;
 }
 
+const uuidSchema = z.string().uuid("Invalid identifier.");
+const adminRoleEnum = z.enum(["ADMIN", "EDITOR"]);
+
 function handleActionError(error: unknown): ActionResult<never> {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === "P2002") {
+      return { ok: false, error: "A record with this unique value already exists." };
+    }
+    if (error.code === "P2025") {
+      return { ok: false, error: "The requested record was not found." };
+    }
+    if (error.code === "P2003") {
+      return { ok: false, error: "This record is linked to other data and cannot be changed." };
+    }
+    return { ok: false, error: "Database request failed. Please try again." };
+  }
   if (error instanceof Error) {
     if (error.message === "UNAUTHORIZED") {
       return { ok: false, error: "Your session has expired. Please sign in again." };
@@ -36,9 +52,21 @@ function handleActionError(error: unknown): ActionResult<never> {
     if (error.message === "FORBIDDEN") {
       return { ok: false, error: "You do not have permission to perform this action." };
     }
-    return { ok: false, error: error.message };
+    // Only forward intentional domain errors (never raw database internals)
+    if (
+      error.message.startsWith("Cannot delete") ||
+      error.message.startsWith("Current password") ||
+      error.message.startsWith("An account with this email") ||
+      error.message.startsWith("You cannot ") ||
+      error.message.startsWith("At least one ") ||
+      error.message === "Job not found." ||
+      error.message === "Account not found."
+    ) {
+      return { ok: false, error: error.message };
+    }
   }
-  return { ok: false, error: "An unexpected error occurred." };
+  console.error("Admin action error:", error);
+  return { ok: false, error: "An unexpected error occurred. Please try again." };
 }
 
 function revalidatePublicSite() {
@@ -114,6 +142,9 @@ export async function updateJobAction(
 ): Promise<ActionResult<{ id: string }>> {
   try {
     await requireAdmin(["ADMIN", "EDITOR"]);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid job ID." };
+    }
     const parsed = jobFormSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -140,7 +171,14 @@ export async function updateJobStatusAction(
 ): Promise<ActionResult> {
   try {
     await requireAdmin(["ADMIN", "EDITOR"]);
-    await jobService.updateStatus(id, status);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid job ID." };
+    }
+    const parsedStatus = jobStatusEnum.safeParse(status);
+    if (!parsedStatus.success) {
+      return { ok: false, error: "Invalid job status." };
+    }
+    await jobService.updateStatus(id, parsedStatus.data);
     revalidatePublicSite();
     return { ok: true };
   } catch (error) {
@@ -151,6 +189,9 @@ export async function updateJobStatusAction(
 export async function toggleJobFeaturedAction(id: string): Promise<ActionResult> {
   try {
     await requireAdmin(["ADMIN", "EDITOR"]);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid job ID." };
+    }
     await jobService.toggleFeatured(id);
     revalidatePublicSite();
     return { ok: true };
@@ -162,6 +203,9 @@ export async function toggleJobFeaturedAction(id: string): Promise<ActionResult>
 export async function deleteJobAction(id: string): Promise<ActionResult> {
   try {
     await requireAdmin(["ADMIN"]);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid job ID." };
+    }
     await jobService.remove(id);
     revalidatePublicSite();
     return { ok: true };
@@ -208,6 +252,9 @@ export async function updateCategoryAction(
 ): Promise<ActionResult> {
   try {
     await requireAdmin(["ADMIN", "EDITOR"]);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid category ID." };
+    }
     const parsed = categoryFormSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -228,6 +275,9 @@ export async function updateCategoryAction(
 export async function deleteCategoryAction(id: string): Promise<ActionResult> {
   try {
     await requireAdmin(["ADMIN"]);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid category ID." };
+    }
     await categoryService.remove(id);
     revalidatePublicSite();
     revalidatePath("/admin/dashboard/categories");
@@ -265,6 +315,9 @@ export async function updateCompanyAction(
 ): Promise<ActionResult> {
   try {
     await requireAdmin(["ADMIN", "EDITOR"]);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid company ID." };
+    }
     const parsed = companyFormSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -285,6 +338,9 @@ export async function updateCompanyAction(
 export async function deleteCompanyAction(id: string): Promise<ActionResult> {
   try {
     await requireAdmin(["ADMIN"]);
+    if (!uuidSchema.safeParse(id).success) {
+      return { ok: false, error: "Invalid company ID." };
+    }
     await companyService.remove(id);
     revalidatePublicSite();
     revalidatePath("/admin/dashboard/companies");
@@ -361,7 +417,14 @@ export async function updateAdminRoleAction(
 ): Promise<ActionResult> {
   try {
     const current = await requireAdmin(["ADMIN"]);
-    await adminUsersService.updateRole(targetId, role, current.id);
+    if (!uuidSchema.safeParse(targetId).success) {
+      return { ok: false, error: "Invalid user ID." };
+    }
+    const parsedRole = adminRoleEnum.safeParse(role);
+    if (!parsedRole.success) {
+      return { ok: false, error: "Invalid role." };
+    }
+    await adminUsersService.updateRole(targetId, parsedRole.data, current.id);
     revalidatePath("/admin/dashboard/settings");
     return { ok: true };
   } catch (error) {

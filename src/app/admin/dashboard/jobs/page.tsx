@@ -14,8 +14,11 @@ import { PaginationNav } from "@/components/jobs/pagination-nav";
 import { JobRowActions } from "@/components/admin/job-row-actions";
 import {
   JOB_STATUS_LABELS,
+  JOB_STATUS_VALUES,
   formatDate,
   getEffectiveJobStatus,
+  isUuid,
+  parseEnumParam,
   parsePaginationParam,
 } from "@/lib/utils";
 
@@ -47,14 +50,15 @@ export default async function AdminJobsPage({ searchParams }: AdminJobsPageProps
 
   const params = await searchParams;
   const query = getParam(params.q);
-  const status = getParam(params.status) as JobStatus | "";
-  const categoryId = getParam(params.categoryId);
+  const status = parseEnumParam<JobStatus>(getParam(params.status), JOB_STATUS_VALUES);
+  const rawCategoryId = getParam(params.categoryId);
+  const categoryId = isUuid(rawCategoryId) ? rawCategoryId : "";
   const page = parsePaginationParam(params.page, 1);
 
   const [result, categories] = await Promise.all([
     jobService.listAdmin({
       query: query || undefined,
-      status: status || undefined,
+      status,
       categoryId: categoryId || undefined,
       page,
       pageSize: 15,
@@ -161,7 +165,7 @@ export default async function AdminJobsPage({ searchParams }: AdminJobsPageProps
                       <JobRowActions
                         jobId={job.id}
                         title={job.title}
-                        status={job.status}
+                        status={effectiveStatus}
                         isFeatured={job.isFeatured}
                         role={role}
                       />
