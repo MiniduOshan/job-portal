@@ -1,3 +1,4 @@
+import { staticExport } from "@/config/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,11 @@ import { CompanyAvatar } from "@/components/jobs/company-avatar";
 import { JobCard } from "@/components/jobs/job-card";
 import { getSafeExternalUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  if (!staticExport) return [];
+  const entries = await companyService.listPublic();
+  return entries.map(({ slug }) => ({ slug }));
+}
 
 interface CompanyDetailProps {
   params: Promise<{ slug: string }>;

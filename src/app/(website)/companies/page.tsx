@@ -5,8 +5,6 @@ import { companyService } from "@/modules/companies/company.service";
 import { CompanyAvatar } from "@/components/jobs/company-avatar";
 import { Badge } from "@/components/ui/badge";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Hiring Companies",
   description: "Discover employers currently publishing vacancies on our job board.",

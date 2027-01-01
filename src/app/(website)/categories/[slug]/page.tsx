@@ -7,9 +7,13 @@ import { jobService } from "@/modules/jobs/job.service";
 import { JobCard } from "@/components/jobs/job-card";
 import { PaginationNav } from "@/components/jobs/pagination-nav";
 import { parsePaginationParam } from "@/lib/utils";
-import { siteConfig } from "@/config/site";
+import { siteConfig, staticExport } from "@/config/site";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  if (!staticExport) return [];
+  const entries = await categoryService.listPublic();
+  return entries.map(({ slug }) => ({ slug }));
+}
 
 interface CategoryDetailProps {
   params: Promise<{ slug: string }>;
@@ -34,7 +38,7 @@ export default async function CategoryDetailPage({
   searchParams,
 }: CategoryDetailProps) {
   const { slug } = await params;
-  const sp = await searchParams;
+  const sp = staticExport ? {} : await searchParams;
   const page = parsePaginationParam(sp.page, 1);
 
   const category = await categoryService.getBySlug(slug);
@@ -43,7 +47,7 @@ export default async function CategoryDetailPage({
   const result = await jobService.listPublic({
     categorySlug: slug,
     page,
-    pageSize: 10,
+    pageSize: staticExport ? 50 : 10,
   });
 
   return (
