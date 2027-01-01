@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { createAdminUserAction, updateAdminRoleAction } from "@/modules/admin/admin.actions";
 import { formatDate } from "@/lib/utils";
 
+type StaffRole = "ADMIN" | "EDITOR";
+
 interface AdminUserRow {
   id: string;
   name: string;
@@ -33,7 +35,7 @@ export function AdminUsersManager({ users, currentUserId }: AdminUsersManagerPro
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<AdminRole>("EDITOR");
+  const [role, setRole] = useState<StaffRole>("EDITOR");
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   function handleCreate(e: React.FormEvent) {
@@ -74,8 +76,9 @@ export function AdminUsersManager({ users, currentUserId }: AdminUsersManagerPro
           Manage Admins &amp; Editors
         </CardTitle>
         <CardDescription>
-          Add staff accounts and manage roles. <strong>ADMIN</strong> users can manage settings and
-          delete records; <strong>EDITOR</strong> users can publish and maintain content.
+          Visible only to <strong>Super Admins</strong>. Add staff accounts and manage{" "}
+          <strong>ADMIN</strong> / <strong>EDITOR</strong> roles. Super Admin accounts are locked
+          and cannot be modified here.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -152,7 +155,7 @@ export function AdminUsersManager({ users, currentUserId }: AdminUsersManagerPro
             <Select
               id="staff-role"
               value={role}
-              onChange={(e) => setRole(e.target.value as AdminRole)}
+              onChange={(e) => setRole(e.target.value as StaffRole)}
               className="mt-1 h-9 text-xs"
             >
               <option value="EDITOR">EDITOR</option>
@@ -194,16 +197,20 @@ export function AdminUsersManager({ users, currentUserId }: AdminUsersManagerPro
                       <p className="text-xs text-muted">{u.email}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <Select
-                        aria-label={`Role for ${u.email}`}
-                        value={u.role}
-                        disabled={isPending || isSelf}
-                        onChange={(e) => handleRoleChange(u.id, e.target.value as AdminRole)}
-                        className="h-8 w-28 text-xs"
-                      >
-                        <option value="ADMIN">ADMIN</option>
-                        <option value="EDITOR">EDITOR</option>
-                      </Select>
+                      {u.role === "SUPER_ADMIN" ? (
+                        <Badge variant="featured">Super Admin</Badge>
+                      ) : (
+                        <Select
+                          aria-label={`Role for ${u.email}`}
+                          value={u.role}
+                          disabled={isPending || isSelf}
+                          onChange={(e) => handleRoleChange(u.id, e.target.value as StaffRole)}
+                          className="h-8 w-28 text-xs"
+                        >
+                          <option value="ADMIN">ADMIN</option>
+                          <option value="EDITOR">EDITOR</option>
+                        </Select>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
                       {u._count.jobs}

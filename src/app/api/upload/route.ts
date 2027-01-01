@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/modules/auth/auth.service";
+import { ALL_STAFF_ROLES } from "@/modules/auth/roles";
 import { uploadImageFile } from "@/lib/storage";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
   try {
-    const admin = await requireAdmin(["ADMIN", "EDITOR"]);
+    const admin = await requireAdmin(ALL_STAFF_ROLES);
     const formData = await request.formData();
     const file = formData.get("file");
 

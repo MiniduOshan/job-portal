@@ -16,6 +16,7 @@ import {
   deleteCompanyAction,
   updateCompanyAction,
 } from "@/modules/admin/admin.actions";
+import { isAdminOrAbove } from "@/modules/auth/roles";
 import { slugify } from "@/lib/utils";
 
 interface CompanyItem {
@@ -296,7 +297,7 @@ export function CompanyManager({ companies, role }: CompanyManagerProps) {
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
-                      {role === "ADMIN" ? (
+                      {isAdminOrAbove(role) ? (
                         <button
                           type="button"
                           onClick={() => handleDelete(comp)}

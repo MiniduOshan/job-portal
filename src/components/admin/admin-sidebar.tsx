@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/modules/admin/admin.actions";
+import { ADMIN_ROLE_LABELS } from "@/modules/auth/roles";
 import type { AdminRole } from "@prisma/client";
 
 interface AdminSidebarProps {
@@ -109,7 +110,7 @@ export function AdminSidebar({ siteName, userName, userEmail, role }: AdminSideb
           <p className="truncate text-sm font-semibold text-foreground">{userName}</p>
           <p className="truncate text-xs text-muted">{userEmail}</p>
           <span className="mt-2 inline-block rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
-            {role}
+            {ADMIN_ROLE_LABELS[role]}
           </span>
         </div>
         <form action={logoutAction}>

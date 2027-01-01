@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { JobStatus } from "@prisma/client";
 import { Plus, Star } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { requireAdmin } from "@/modules/auth/auth.service";
+import { redirect } from "next/navigation";
 import { jobService } from "@/modules/jobs/job.service";
 import { categoryService } from "@/modules/categories/category.service";
 import { Button } from "@/components/ui/button";
@@ -45,8 +46,13 @@ function getParam(v: string | string[] | undefined): string {
 }
 
 export default async function AdminJobsPage({ searchParams }: AdminJobsPageProps) {
-  const session = await auth();
-  const role = session?.user?.role ?? "EDITOR";
+  let currentAdmin;
+  try {
+    currentAdmin = await requireAdmin();
+  } catch {
+    redirect("/admin/login");
+  }
+  const role = currentAdmin.role;
 
   const params = await searchParams;
   const query = getParam(params.q);

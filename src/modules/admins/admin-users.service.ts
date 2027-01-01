@@ -1,6 +1,5 @@
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import type { AdminRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export const changePasswordSchema = z
@@ -14,6 +13,7 @@ export const changePasswordSchema = z
     path: ["confirmPassword"],
   });
 
+// Only ADMIN and EDITOR can be created via the UI — SUPER_ADMIN accounts are locked.
 export const createAdminUserSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(80),
   email: z.string().trim().toLowerCase().email("Please enter a valid email address."),
@@ -89,20 +89,18 @@ export const adminUsersService = {
     });
   },
 
-  async updateRole(targetId: string, role: AdminRole, actingAdminId: string) {
-    if (targetId === actingAdminId && role !== "ADMIN") {
-      throw new Error("You cannot demote your own administrator account.");
-    }
+  async updateRole(targetId: string, role: "ADMIN" | "EDITOR", actingAdminId: string) {
+    const target = await prisma.admin.findUnique({
+      where: { id: targetId },
+      select: { id: true, role: true },
+    });
+    if (!target) throw new Error("Account not found.");
 
-    if (role !== "ADMIN") {
-      const adminCount = await prisma.admin.count({ where: { role: "ADMIN" } });
-      const target = await prisma.admin.findUnique({
-        where: { id: targetId },
-        select: { role: true },
-      });
-      if (target?.role === "ADMIN" && adminCount <= 1) {
-        throw new Error("At least one ADMIN account must remain.");
-      }
+    if (target.role === "SUPER_ADMIN") {
+      throw new Error("You cannot change the role of a Super Admin.");
+    }
+    if (targetId === actingAdminId) {
+      throw new Error("You cannot change your own role.");
     }
 
     return prisma.admin.update({

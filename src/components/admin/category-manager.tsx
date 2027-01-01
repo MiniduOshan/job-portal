@@ -15,6 +15,7 @@ import {
   deleteCategoryAction,
   updateCategoryAction,
 } from "@/modules/admin/admin.actions";
+import { isAdminOrAbove } from "@/modules/auth/roles";
 import { slugify } from "@/lib/utils";
 
 interface CategoryItem {
@@ -198,7 +199,7 @@ export function CategoryManager({ categories, role }: CategoryManagerProps) {
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
-                      {role === "ADMIN" ? (
+                      {isAdminOrAbove(role) ? (
                         <button
                           type="button"
                           onClick={() => handleDelete(cat)}

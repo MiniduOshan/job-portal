@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jobService } from "@/modules/jobs/job.service";
 import { requireAdmin } from "@/modules/auth/auth.service";
+import { ADMIN_OR_ABOVE_ROLES, ALL_STAFF_ROLES } from "@/modules/auth/roles";
 import { jobFormSchema } from "@/modules/jobs/job.schema";
 import { isUuid } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ export async function GET(
     const isPubliclyVisible =
       job.status === "PUBLISHED" && (!job.expiresAt || job.expiresAt.getTime() > Date.now());
     if (!isPubliclyVisible || isUuid(id)) {
-      await requireAdmin(["ADMIN", "EDITOR"]);
+      await requireAdmin(ALL_STAFF_ROLES);
     }
 
     return NextResponse.json(job);
@@ -40,7 +41,7 @@ export async function PUT(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     const { id } = await context.params;
     if (!isUuid(id)) {
       return NextResponse.json({ error: "Invalid job ID." }, { status: 400 });
@@ -83,7 +84,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAdmin(["ADMIN"]);
+    await requireAdmin(ADMIN_OR_ABOVE_ROLES);
     const { id } = await context.params;
     if (!isUuid(id)) {
       return NextResponse.json({ error: "Invalid job ID." }, { status: 400 });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { EmploymentType, WorkMode } from "@prisma/client";
 import { jobService } from "@/modules/jobs/job.service";
 import { requireAdmin } from "@/modules/auth/auth.service";
+import { ALL_STAFF_ROLES } from "@/modules/auth/roles";
 import { jobFormSchema } from "@/modules/jobs/job.schema";
 import {
   EMPLOYMENT_TYPE_VALUES,
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const admin = await requireAdmin(["ADMIN", "EDITOR"]);
+    const admin = await requireAdmin(ALL_STAFF_ROLES);
     let body: unknown;
     try {
       body = await request.json();

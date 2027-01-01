@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/modules/auth/auth.service";
+import { isAdminOrAbove, isSuperAdmin } from "@/modules/auth/roles";
 import { settingsService } from "@/modules/settings/settings.service";
 import { adminUsersService } from "@/modules/admins/admin-users.service";
 import { SettingsForm } from "@/components/admin/settings-form";
@@ -14,9 +16,18 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminSettingsPage() {
-  const [session, settings] = await Promise.all([auth(), settingsService.getAll()]);
-  const isAdmin = session?.user?.role === "ADMIN";
-  const adminUsers = isAdmin ? await adminUsersService.list() : [];
+  let currentAdmin;
+  try {
+    currentAdmin = await requireAdmin();
+  } catch {
+    redirect("/admin/login");
+  }
+
+  const settings = await settingsService.getAll();
+  const canEditSettings = isAdminOrAbove(currentAdmin.role);
+  const canManageStaff = isSuperAdmin(currentAdmin.role);
+  // Only query and transmit staff account details to SUPER_ADMIN users
+  const adminUsers = canManageStaff ? await adminUsersService.list() : [];
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -25,14 +36,16 @@ export default async function AdminSettingsPage() {
           Settings
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Manage public site branding, contact email, password, and staff accounts.
+          {canManageStaff
+            ? "Manage public site branding, contact email, password, and staff accounts."
+            : "Manage public site branding, contact email, and your password."}
         </p>
       </div>
 
-      <SettingsForm initialSettings={settings} canEdit={isAdmin} />
+      <SettingsForm initialSettings={settings} canEdit={canEditSettings} />
       <ChangePasswordForm />
-      {isAdmin && session?.user?.id ? (
-        <AdminUsersManager users={adminUsers} currentUserId={session.user.id} />
+      {canManageStaff ? (
+        <AdminUsersManager users={adminUsers} currentUserId={currentAdmin.id} />
       ) : null}
     </div>
   );

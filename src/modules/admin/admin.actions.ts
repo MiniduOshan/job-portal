@@ -8,6 +8,11 @@ import { z } from "zod";
 import { signIn, signOut } from "@/lib/auth";
 import { requireAdmin } from "@/modules/auth/auth.service";
 import {
+  ADMIN_OR_ABOVE_ROLES,
+  ALL_STAFF_ROLES,
+  SUPER_ADMIN_ONLY_ROLES,
+} from "@/modules/auth/roles";
+import {
   adminUsersService,
   changePasswordSchema,
   createAdminUserSchema,
@@ -118,7 +123,7 @@ export async function logoutAction() {
 
 export async function createJobAction(input: JobFormInput): Promise<ActionResult<{ id: string }>> {
   try {
-    const admin = await requireAdmin(["ADMIN", "EDITOR"]);
+    const admin = await requireAdmin(ALL_STAFF_ROLES);
     const parsed = jobFormSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -141,7 +146,7 @@ export async function updateJobAction(
   input: JobFormInput
 ): Promise<ActionResult<{ id: string }>> {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid job ID." };
     }
@@ -170,7 +175,7 @@ export async function updateJobStatusAction(
   status: JobStatus
 ): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid job ID." };
     }
@@ -188,7 +193,7 @@ export async function updateJobStatusAction(
 
 export async function toggleJobFeaturedAction(id: string): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid job ID." };
     }
@@ -202,7 +207,7 @@ export async function toggleJobFeaturedAction(id: string): Promise<ActionResult>
 
 export async function deleteJobAction(id: string): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN"]);
+    await requireAdmin(ADMIN_OR_ABOVE_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid job ID." };
     }
@@ -228,7 +233,7 @@ export async function createCategoryAction(
   input: CategoryFormInput
 ): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     const parsed = categoryFormSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -251,7 +256,7 @@ export async function updateCategoryAction(
   input: CategoryFormInput
 ): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid category ID." };
     }
@@ -274,7 +279,7 @@ export async function updateCategoryAction(
 
 export async function deleteCategoryAction(id: string): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN"]);
+    await requireAdmin(ADMIN_OR_ABOVE_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid category ID." };
     }
@@ -291,7 +296,7 @@ export async function deleteCategoryAction(id: string): Promise<ActionResult> {
 
 export async function createCompanyAction(input: CompanyFormInput): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     const parsed = companyFormSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -314,7 +319,7 @@ export async function updateCompanyAction(
   input: CompanyFormInput
 ): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN", "EDITOR"]);
+    await requireAdmin(ALL_STAFF_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid company ID." };
     }
@@ -337,7 +342,7 @@ export async function updateCompanyAction(
 
 export async function deleteCompanyAction(id: string): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN"]);
+    await requireAdmin(ADMIN_OR_ABOVE_ROLES);
     if (!uuidSchema.safeParse(id).success) {
       return { ok: false, error: "Invalid company ID." };
     }
@@ -354,7 +359,7 @@ export async function deleteCompanyAction(id: string): Promise<ActionResult> {
 
 export async function saveSettingsAction(input: SiteSettingsMap): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN"]);
+    await requireAdmin(ADMIN_OR_ABOVE_ROLES);
     const parsed = siteSettingsSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -376,7 +381,7 @@ export async function saveSettingsAction(input: SiteSettingsMap): Promise<Action
 
 export async function changePasswordAction(input: ChangePasswordInput): Promise<ActionResult> {
   try {
-    const current = await requireAdmin(["ADMIN", "EDITOR"]);
+    const current = await requireAdmin(ALL_STAFF_ROLES);
     const parsed = changePasswordSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -394,7 +399,7 @@ export async function changePasswordAction(input: ChangePasswordInput): Promise<
 
 export async function createAdminUserAction(input: CreateAdminUserInput): Promise<ActionResult> {
   try {
-    await requireAdmin(["ADMIN"]);
+    await requireAdmin(SUPER_ADMIN_ONLY_ROLES);
     const parsed = createAdminUserSchema.safeParse(input);
     if (!parsed.success) {
       return {
@@ -416,7 +421,7 @@ export async function updateAdminRoleAction(
   role: AdminRole
 ): Promise<ActionResult> {
   try {
-    const current = await requireAdmin(["ADMIN"]);
+    const current = await requireAdmin(SUPER_ADMIN_ONLY_ROLES);
     if (!uuidSchema.safeParse(targetId).success) {
       return { ok: false, error: "Invalid user ID." };
     }

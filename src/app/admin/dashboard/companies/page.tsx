@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/modules/auth/auth.service";
 import { companyService } from "@/modules/companies/company.service";
 import { CompanyManager } from "@/components/admin/company-manager";
 
@@ -11,7 +12,13 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminCompaniesPage() {
-  const [session, companies] = await Promise.all([auth(), companyService.listAdmin()]);
+  let currentAdmin;
+  try {
+    currentAdmin = await requireAdmin();
+  } catch {
+    redirect("/admin/login");
+  }
+  const companies = await companyService.listAdmin();
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -24,7 +31,7 @@ export default async function AdminCompaniesPage() {
         </p>
       </div>
 
-      <CompanyManager companies={companies} role={session?.user?.role ?? "EDITOR"} />
+      <CompanyManager companies={companies} role={currentAdmin.role} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   toggleJobFeaturedAction,
   updateJobStatusAction,
 } from "@/modules/admin/admin.actions";
+import { isAdminOrAbove } from "@/modules/auth/roles";
 import { cn } from "@/lib/utils";
 
 interface JobRowActionsProps {
@@ -80,7 +81,7 @@ export function JobRowActions({ jobId, title, status, isFeatured, role }: JobRow
         <Pencil className="h-4 w-4" />
       </Link>
 
-      {role === "ADMIN" ? (
+      {isAdminOrAbove(role) ? (
         <button
           type="button"
           disabled={isPending}

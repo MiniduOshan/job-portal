@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/modules/auth/auth.service";
 import { categoryService } from "@/modules/categories/category.service";
 import { CategoryManager } from "@/components/admin/category-manager";
 
@@ -11,7 +12,13 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminCategoriesPage() {
-  const [session, categories] = await Promise.all([auth(), categoryService.listAdmin()]);
+  let currentAdmin;
+  try {
+    currentAdmin = await requireAdmin();
+  } catch {
+    redirect("/admin/login");
+  }
+  const categories = await categoryService.listAdmin();
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -24,7 +31,7 @@ export default async function AdminCategoriesPage() {
         </p>
       </div>
 
-      <CategoryManager categories={categories} role={session?.user?.role ?? "EDITOR"} />
+      <CategoryManager categories={categories} role={currentAdmin.role} />
     </div>
   );
 }

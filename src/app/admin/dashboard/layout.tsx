@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireAdmin } from "@/modules/auth/auth.service";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { settingsService } from "@/modules/settings/settings.service";
 
@@ -10,8 +10,10 @@ export default async function AdminDashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  let admin;
+  try {
+    admin = await requireAdmin();
+  } catch {
     redirect("/admin/login");
   }
 
@@ -21,9 +23,9 @@ export default async function AdminDashboardLayout({
     <div className="flex min-h-screen flex-col lg:flex-row">
       <AdminSidebar
         siteName={settings.site_name}
-        userName={session.user.name ?? "Administrator"}
-        userEmail={session.user.email ?? ""}
-        role={session.user.role}
+        userName={admin.name}
+        userEmail={admin.email}
+        role={admin.role}
       />
       <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
